@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Чеклист работы с клиентом</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: #f5f4f0; color: #1a1a1a; min-height: 100vh; padding: 24px 16px 48px; }
+
+  .header { text-align: center; margin-bottom: 28px; }
+  .header h1 { font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #999; margin-bottom: 8px; }
+  .header h2 { font-size: 26px; font-weight: 700; color: #111; line-height: 1.2; }
+  .header .subtitle { margin-top: 6px; font-size: 14px; color: #aaa; }
+
+  .rutube-banner {
+    max-width: 580px;
+    margin: 0 auto 24px;
+    background: #fff;
+    border: 1px solid #e8e4dd;
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .rutube-banner .rt-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+    color: #bbb; margin-bottom: 10px;
+  }
+  .rt-links { display: flex; flex-wrap: wrap; gap: 6px; }
+  .rt-link {
+    display: inline-block; font-size: 13px; font-weight: 500;
+    color: #c0392b; background: #fdf0ef; border: 1px solid #f5c9c5;
+    border-radius: 6px; padding: 5px 10px; text-decoration: none;
+    transition: background 0.15s;
+  }
+  .rt-link:hover { background: #fad9d6; }
+
+  .progress-bar-wrap { background: #e8e4dd; border-radius: 99px; height: 6px; margin: 0 auto 8px; max-width: 480px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, #c0392b, #e74c3c); border-radius: 99px; transition: width 0.4s ease; width: 0%; }
+  .progress-label { text-align: center; font-size: 13px; color: #bbb; margin-bottom: 24px; }
+
+  .stage { max-width: 580px; margin: 0 auto 14px; border: 1px solid #e8e4dd; border-radius: 12px; overflow: hidden; transition: border-color 0.3s; background: #fff; }
+  .stage.complete { border-color: #b8ddb8; }
+  .stage-header { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: #fafaf8; cursor: pointer; user-select: none; border-bottom: 1px solid transparent; }
+  .stage.open .stage-header { border-bottom-color: #f0ece6; }
+  .stage-number { width: 30px; height: 30px; border-radius: 50%; background: #f0ece6; border: 1.5px solid #ddd8d0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #aaa; flex-shrink: 0; transition: all 0.3s; }
+  .stage.complete .stage-number { background: #d4f0d4; border-color: #8ecb8e; color: #3a8a3a; }
+  .stage-title { flex: 1; font-size: 15px; font-weight: 600; color: #222; }
+  .stage.complete .stage-title { color: #888; }
+  .stage-count { font-size: 12px; color: #bbb; font-weight: 500; }
+  .stage.complete .stage-count { color: #5cb85c; }
+  .stage-arrow { font-size: 11px; color: #ccc; transition: transform 0.2s; }
+  .stage.open .stage-arrow { transform: rotate(180deg); }
+  .stage-body { display: none; }
+  .stage.open .stage-body { display: block; }
+  .stage-note { padding: 12px 16px; font-size: 13px; color: #999; line-height: 1.6; border-bottom: 1px solid #f0ece6; background: #fafaf8; }
+
+  .stage-rutube { padding: 8px 16px 10px; border-bottom: 1px solid #f0ece6; background: #fdf9f9; display: flex; align-items: center; gap: 8px; }
+  .stage-rutube span { font-size: 12px; color: #bbb; }
+  .stage-rutube a { font-size: 12px; font-weight: 600; color: #c0392b; text-decoration: none; background: #fdf0ef; border: 1px solid #f5c9c5; border-radius: 5px; padding: 3px 9px; }
+  .stage-rutube a:hover { background: #fad9d6; }
+
+  .item { border-bottom: 1px solid #f5f2ee; }
+  .item:last-child { border-bottom: none; }
+  .item-row { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; cursor: pointer; transition: background 0.15s; }
+  .item-row:hover { background: #fafaf8; }
+  .item.checked .item-text { color: #ccc; text-decoration: line-through; text-decoration-color: #ddd; }
+  .checkbox { width: 20px; height: 20px; border: 1.5px solid #ddd; border-radius: 5px; flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; background: #fff; }
+  .item.checked .checkbox { background: #c0392b; border-color: #c0392b; }
+  .item.checked .checkbox::after { content: '✓'; font-size: 12px; color: #fff; font-weight: 700; }
+  .item-text { font-size: 15px; color: #333; line-height: 1.5; flex: 1; transition: color 0.2s; }
+  .item-tag { display: inline-block; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; margin-left: 7px; vertical-align: middle; }
+  .tag-verde { background: #eeeeff; color: #5555bb; }
+  .tag-key { background: #fff3e8; color: #c07030; }
+  .item-expand-btn { font-size: 12px; color: #ccc; cursor: pointer; padding: 0 4px; flex-shrink: 0; margin-top: 3px; transition: color 0.2s; user-select: none; }
+  .item-expand-btn:hover { color: #888; }
+  .item-expand-btn.open { color: #c0392b; }
+
+  .item-detail { display: none; padding: 0 16px 14px 48px; background: #fafaf8; }
+  .item-detail.open { display: block; }
+  .item-detail-tip { font-size: 13px; color: #888; line-height: 1.65; margin-bottom: 10px; }
+  .scripts-label { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #ccc; margin-bottom: 8px; }
+  .script { background: #fff; border-left: 2px solid #e74c3c; border-radius: 0 6px 6px 0; padding: 9px 13px; margin-bottom: 6px; font-size: 13px; color: #666; line-height: 1.55; font-style: italic; border-top: 1px solid #f0ece6; border-right: 1px solid #f0ece6; border-bottom: 1px solid #f0ece6; }
+  .script:last-child { margin-bottom: 0; }
+
+  .reset-btn { display: block; margin: 28px auto 0; padding: 10px 24px; background: transparent; border: 1px solid #ddd; border-radius: 8px; color: #bbb; font-size: 13px; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.2s; }
+  .reset-btn:hover { border-color: #aaa; color: #888; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Авто с пробегом · Метод Джо Верди</h1>
+  <h2>Чеклист работы с клиентом</h2>
+  <div class="subtitle">Нажми ▸ рядом с пунктом — рекомендации и речевые модули</div>
+</div>
+
+<div class="rutube-banner">
+  <div class="rt-label">📺 Курс Джо Верди на Rutube — все 12 частей</div>
+  <div class="rt-links">
+    <a class="rt-link" href="https://rutube.ru/video/764b6997ac0e0d8868e438102edbe8cd/" target="_blank">Часть 1</a>
+    <a class="rt-link" href="https://rutube.ru/video/b90c5dd5b15cb62e3ee37a09dfda3e16/" target="_blank">Часть 2</a>
+    <a class="rt-link" href="https://rutube.ru/video/15504cbb02db04ea09f5616821849110/" target="_blank">Часть 3</a>
+    <a class="rt-link" href="https://rutube.ru/plst/75186/" target="_blank">Части 4–12 →</a>
+  </div>
+</div>
+
+<div class="progress-bar-wrap">
+  <div class="progress-bar-fill" id="progressFill"></div>
+</div>
+<div class="progress-label" id="progressLabel">0 из 0 выполнено</div>
+
+<div id="stages"></div>
+<button class="reset-btn" onclick="resetAll()">↺ Сбросить чеклист</button>
+
+<script>
+const data = [
+  {
+    title: "Встреча и первое впечатление",
+    note: "Верди: первые 60 секунд определяют 80% результата. Клиент решает доверять ли тебе ещё до того, как ты открыл рот.",
+    rutube: { label: "Часть 1 — Первый контакт", url: "https://rutube.ru/video/764b6997ac0e0d8868e438102edbe8cd/" },
+    items: [
+      { text: "Встал, улыбнулся, подошёл — не ждал у стола", tag: "key",
+        tip: "Клиент видит тебя раньше, чем ты его замечаешь. Если ты сидишь — ты уже проиграл первое впечатление. Встань, как только увидел человека на пороге. Иди навстречу уверенно, не торопливо.",
+        scripts: ["— Добрый день! Меня зовут Павел, я помогу вам с выбором. Как вас зовут?"] },
+      { text: "Представился по имени, спросил имя клиента", tag: null,
+        tip: "Имя — самое важное слово для любого человека. Узнай его сразу и используй в разговоре 2–3 раза. Не переборщи — это должно звучать естественно.",
+        scripts: ["— Меня зовут Павел. А как мне к вам обращаться?", "— Очень приятно, [Имя]. Рад видеть вас у нас."] },
+      { text: "Крепкое рукопожатие, открытый взгляд", tag: null,
+        tip: "Вялое рукопожатие — сигнал неуверенности. Слишком крепкое — агрессия. Нужно уверенное, с улыбкой и прямым взглядом.",
+        scripts: [] },
+      { text: "Не начал сразу говорить о машинах", tag: "verde",
+        tip: "Верди называет это «профессиональной болезнью продавца» — сразу лезть к товару. Первые 1–2 минуты — про человека, не про авто.",
+        scripts: ["— Вы к нам впервые или уже бывали?", "— Как добрались, пробки сегодня были?"] }
+    ]
+  },
+  {
+    title: "Создание симпатии и rapport",
+    note: "Верди называет это «разогревом». Цель — стать человеком, а не продавцом. 71% сделок совершается потому, что покупателю понравился продавец.",
+    rutube: { label: "Часть 3 — Создание симпатии", url: "https://rutube.ru/video/15504cbb02db04ea09f5616821849110/" },
+    items: [
+      { text: "Небольшой small talk — не про машину", tag: "verde",
+        tip: "2–3 минуты непринуждённого разговора снимают защитную реакцию «мне сейчас будут что-то втюхивать». Темы: погода, трафик, праздники, что-то заметное в поведении клиента. Главное — искренность.",
+        scripts: ["— Сами приехали или с кем-то?", "— Давно ищете или только начали смотреть?"] },
+      { text: "Нашёл деталь о клиенте — семья, работа, интерес", tag: null,
+        tip: "Слушай не только ЧТО говорит человек, но и КАК. «Мы с женой смотрим» — есть семья. «Для работы нужна» — другие приоритеты. Зацепись за любую деталь.",
+        scripts: ["— Вы сказали «мы» — значит, выбираете вместе с семьёй? Учтём.", "— Слышу, вам важна надёжность — это для каждодневных поездок?"] },
+      { text: "Сделал искренний комплимент или наблюдение", tag: null,
+        tip: "Не лестный, а наблюдательный комплимент. Не «вы прекрасно выглядите», а «вижу, вы подготовились — сразу знаете что смотреть». Люди чувствуют разницу.",
+        scripts: ["— Видно, что вы в теме — сразу к делу. Уважаю подготовленных покупателей.", "— Вы задаёте правильные вопросы, сразу понятно что важно для вас."] },
+      { text: "Клиент расслабился — улыбается, отвечает развёрнуто", tag: "key",
+        tip: "Это индикатор, а не пункт к выполнению. Если клиент отвечает односложно и закрыт — rapport не создан. Не торопись дальше.",
+        scripts: [] }
+    ]
+  },
+  {
+    title: "Выявление потребностей",
+    note: "Верди: «Кто задаёт вопросы — тот управляет разговором». Минимум 5 вопросов до показа автомобиля. Слушай 70%, говори 30%.",
+    rutube: { label: "Часть 2 — Выявление потребностей", url: "https://rutube.ru/video/b90c5dd5b15cb62e3ee37a09dfda3e16/" },
+    items: [
+      { text: "«Для каких целей подбираете автомобиль?»", tag: null,
+        tip: "Открытый вопрос — даёт развёрнутый ответ. Не угадывай сам («наверное для города»), дай человеку рассказать. За «для семьи» скрывается детское кресло, за «для работы» — расход топлива.",
+        scripts: ["— Расскажите, для каких целей подбираете? Город, трасса, что-то конкретное?", "— Как планируете использовать — каждый день или преимущественно выходные?"] },
+      { text: "«Был ли уже опыт с похожими авто?»", tag: null,
+        tip: "Даёт понять точку отсчёта клиента. Если он ездил на дизельном Volkswagen — ты знаешь куда вести. Если был плохой опыт с маркой — обойди её стороной.",
+        scripts: ["— Что сейчас есть или что было до этого? Что нравилось, что нет?", "— С какой машиной сравниваете то, что смотрите?"] },
+      { text: "«Что для вас самое важное при выборе?»", tag: "verde",
+        tip: "Верди называет это «главным вопросом продажи». Ответ клиента — это твой главный аргумент при презентации. Запомни дословно и повтори потом.",
+        scripts: ["— Если выделить один главный критерий — что это будет? Надёжность, цена, внешний вид?", "— Что для вас важнее — низкий расход или динамика?"] },
+      { text: "«Кто ещё будет ездить на машине?»", tag: null,
+        tip: "Если жена — нужна парктроник и удобная посадка. Если подростки — безопасность. Помогает найти дополнительные аргументы.",
+        scripts: ["— Машина только для вас или ещё кто-то будет ездить?", "— Дети будут с вами ездить? Детское кресло нужно учитывать?"] },
+      { text: "«Есть ли временные рамки?»", tag: null,
+        tip: "Если «хочу сегодня» — фокус на наличии. Если «думаю ещё месяц» — задача стать первым выбором когда придёт время.",
+        scripts: ["— Когда планируете принять решение — сегодня смотрите или ещё несколько вариантов?", "— Есть дата, к которой нужно успеть?"] },
+      { text: "Уточнил бюджет — мягко, без давления", tag: "key",
+        tip: "Не спрашивай в лоб «сколько у вас денег». Лучше от диапазона или ежемесячного платежа. Задача — не тратить время обоих на неподходящие варианты.",
+        scripts: ["— Чтобы я сразу показал то, что подойдёт — в каком диапазоне смотрите?", "— Рассматриваете кредит или только наличные?"] },
+      { text: "Повторил потребности своими словами — клиент подтвердил", tag: "verde",
+        tip: "«Резюмирование» по Верди. Показывает что ты слушал, и даёт клиенту почувствовать: «меня поняли». После подтверждения переходи к выбору авто.",
+        scripts: ["— Значит, вам нужна надёжная семейная машина до X рублей, желательно с небольшим пробегом. Правильно?", "— Если я вас правильно понял — главное это [критерий], и вы хотите уложиться в [бюджет]. Верно?"] }
+    ]
+  },
+  {
+    title: "Подбор и презентация автомобиля",
+    note: "Показывай не машину — показывай решение задачи клиента. Каждая характеристика привязана к тому, что он сказал в выявлении потребностей.",
+    rutube: { label: "Часть 4 — Презентация", url: "https://rutube.ru/plst/75186/" },
+    items: [
+      { text: "Выбрал авто под потребности, не под остаток на стоянке", tag: "key",
+        tip: "Не веди клиента к тому, что «надо продать». Веди к тому, что подходит ЕМУ. Честность = доверие = сделка или рекомендация.",
+        scripts: ["— Исходя из того, что вы рассказали, хочу показать вот этот вариант. Давайте пройдём."] },
+      { text: "Провёл walk-around — обошёл авто вместе с клиентом", tag: "verde",
+        tip: "Верди настаивает на полном обходе авто по кругу. Открывай двери, капот, багажник. Каждое действие — возможность привязать деталь к потребности клиента.",
+        scripts: ["— Давайте пройдёмся вокруг, я расскажу про особенности этого автомобиля.", "— Обратите внимание на [деталь] — вы говорили, что это важно."] },
+      { text: "Связал каждую характеристику с потребностью клиента", tag: "verde",
+        tip: "Формула: «У этой машины [характеристика], а это значит [выгода], что важно для вас потому что вы сказали [слова клиента]».",
+        scripts: ["— Здесь двигатель 1.6, расход около 7 литров — вы говорили, что ездите много по городу, это сэкономит прилично.", "— Багажник 480 литров — вы упоминали детское кресло, оно войдёт и место ещё останется."] },
+      { text: "Дал потрогать, открыть, сесть — вовлёк физически", tag: null,
+        tip: "Чем больше клиент взаимодействует с машиной физически — тем сильнее эмоциональная привязанность. Пусть сам нажимает кнопки и регулирует сиденье.",
+        scripts: ["— Садитесь, отрегулируйте под себя. Как вам посадка?", "— Откройте сами капот — вот рычаг."] },
+      { text: "Рассказал историю автомобиля — пробег, состояние, сервис", tag: null,
+        tip: "Б/у машина — это всегда вопрос доверия. Клиент боится «кота в мешке». Расскажи что знаешь: один владелец, регулярное ТО, некурящий.",
+        scripts: ["— По истории: один владелец, обслуживался у официального дилера, пробег подтверждён сервисной книжкой.", "— Машина пришла из [город], использовалась как второй автомобиль в семье — отсюда такое состояние."] }
+    ]
+  },
+  {
+    title: "Тест-драйв",
+    note: "Верди: без тест-драйва вероятность сделки падает на 40%. Это не опция — обязательный этап. Клиент должен «почувствовать» машину своей.",
+    rutube: { label: "Часть 5 — Тест-драйв", url: "https://rutube.ru/plst/75186/" },
+    items: [
+      { text: "Предложил тест-драйв как само собой разумеющееся", tag: "verde",
+        tip: "Не спрашивай «хотите тест-драйв?» — легко ответить «нет». Предлагай как следующий естественный шаг. Верди: «Assumptive close» — предполагаешь что клиент хочет.",
+        scripts: ["— Хорошо, тогда давайте сразу проедем, почувствуете машину в движении.", "— Теория — это одно, а за рулём всё встаёт на своё место. Поехали?"] },
+      { text: "Сел рядом, комментировал ощущения во время езды", tag: null,
+        tip: "Не молчи и не болтай без умолку. Комментируй по делу: «Обратите внимание как тихо на скорости», «Вот поворот — чувствуете как держит».",
+        scripts: ["— Слышите? Практически никакого шума из салона на этой скорости.", "— Попробуйте резче нажать — чувствуете как уверенно разгоняется?"] },
+      { text: "Задавал вопросы во время езды", tag: null,
+        tip: "Открытые вопросы заставляют клиента самому проговаривать плюсы вслух. Когда человек сам говорит «да, мне нравится» — он убеждает себя сам.",
+        scripts: ["— Как вам посадка? Удобно?", "— Обзорность устраивает?", "— Руль как — легко?"] },
+      { text: "После тест-драйва спросил общее впечатление", tag: "key",
+        tip: "Момент истины. Если ответ положительный — переходи к следующему этапу. Если нейтральный — уточни что не хватило, это возражение которое надо закрыть.",
+        scripts: ["— Ну как в целом, понравилась машина в движении?", "— Что скажете — это то, что искали, или что-то не то?"] }
+    ]
+  },
+  {
+    title: "Работа с возражениями",
+    note: "Верди: возражение = интерес. Клиент, которому неинтересно, просто уходит молча. Возражение — это вопрос, замаскированный под отказ.",
+    rutube: { label: "Часть 7 — Возражения и закрытие", url: "https://rutube.ru/plst/75186/" },
+    items: [
+      { text: "Выслушал возражение до конца, не перебивал", tag: "verde",
+        tip: "Самая частая ошибка — начать отвечать до того как клиент договорил. Дай договорить, выдержи паузу 1–2 секунды, только потом отвечай.",
+        scripts: [] },
+      { text: "Уточнил: правильно ли понял возражение", tag: null,
+        tip: "«Дорого» может означать десять разных вещей: нет денег, видел дешевле, не понимает за что платит, хочет скидку. Уточни — и узнаешь с чем реально работаешь.",
+        scripts: ["— Когда вы говорите «дорого» — вы имеете в виду что это выше вашего бюджета, или что видели похожее дешевле?", "— Правильно понимаю, что вопрос именно в цене, а в остальном машина подходит?"] },
+      { text: "Ответил фактом или историей, не мнением", tag: null,
+        tip: "«По-моему это хорошая цена» — это твоё мнение, клиенту всё равно. «Аналогичный автомобиль в соседнем салоне стоит на 80 тысяч дороже» — это факт.",
+        scripts: ["— Давайте я покажу несколько аналогов на рынке сейчас, чтобы вы могли сравнить.", "— Эта цена уже с учётом [что включено]. Аналог без этого выйдет похожая сумма плюс расходы на доп."] },
+      { text: "Проверил: закрыто ли возражение", tag: "key",
+        tip: "После ответа нельзя просто двигаться дальше. Убедись что клиент «закрылся». Иначе возражение всплывёт позже в самый неподходящий момент.",
+        scripts: ["— Это отвечает на ваш вопрос?", "— Так снимается этот момент или ещё что-то остаётся?"] }
+    ]
+  },
+  {
+    title: "Переход к сделке",
+    note: "Верди: большинство продавцов не просят о покупке — они ждут что клиент сам скажет «беру». Но клиент ждёт сигнала от тебя.",
+    rutube: { label: "Часть 8 — Закрытие сделки", url: "https://rutube.ru/plst/75186/" },
+    items: [
+      { text: "Подвёл итог: напомнил потребности и как авто им соответствует", tag: "verde",
+        tip: "Резюме перед закрытием — «мост» между выявлением потребностей и сделкой. Показываешь что слушал и что машина реально отвечает на запрос.",
+        scripts: ["— Вы искали надёжную машину для семьи до X рублей с небольшим пробегом. Вот что мы нашли — давайте закрепим."] },
+      { text: "Пробное закрытие: если договоримся по цифрам — готовы?", tag: "verde",
+        tip: "Верди называет это «trial close». Цель — проверить готовность без давления. Если «да, если договоримся» — ты знаешь что клиент хочет машину и осталось только цена.",
+        scripts: ["— Если мы сойдёмся по цене — в принципе машина ваша?", "— Вопрос только в сумме или есть ещё что-то, что останавливает?"] },
+      { text: "Перешёл к обсуждению условий спокойно, без спешки", tag: null,
+        tip: "Торопливость считывается как неуверенность. Будь спокоен — ты помогаешь человеку принять хорошее решение.",
+        scripts: ["— Давайте присядем и посмотрим на цифры вместе.", "— Я подготовлю предложение — минуту."] },
+      { text: "Не делал скидку первым — сначала спросил об условиях клиента", tag: "key",
+        tip: "Если ты даёшь скидку до того как клиент попросил — теряешь деньги и доверие одновременно. Клиент думает: «а сколько ещё можно скинуть?»",
+        scripts: ["— Что для вас было бы комфортным условием?", "— Расскажите что вас останавливает — посмотрим что можно сделать."] }
+    ]
+  },
+  {
+    title: "Послепродажный контакт",
+    note: "Верди: 60% повторных продаж и рекомендаций — от правильного послепродажного контакта. Один довольный клиент = 3–5 потенциальных покупателей.",
+    rutube: { label: "Часть 12 — Повторные клиенты", url: "https://rutube.ru/plst/75186/" },
+    items: [
+      { text: "Через 3 дня — звонок: всё хорошо с автомобилем?", tag: "verde",
+        tip: "Большинство продавцов исчезают после подписания договора. Звонок через 3 дня — редкость, которая запоминается. Не продавай ничего в этом звонке.",
+        scripts: ["— [Имя], добрый день, это Павел. Как машина, всё хорошо? Освоились?", "— Просто хотел убедиться что всё в порядке и вы довольны."] },
+      { text: "Попросил рекомендацию", tag: null,
+        tip: "Верди: большинство продавцов стесняются просить рекомендацию. А клиент, если доволен, с удовольствием расскажет знакомым — просто никто не попросил.",
+        scripts: ["— Если среди ваших знакомых кто-то задумывается об авто — буду рад помочь так же.", "— Вы можете передать мой номер — постараюсь не подвести."] },
+      { text: "Попросил оставить отзыв", tag: null,
+        tip: "Клиент доволен — момент идеальный. Попроси сразу после звонка, пока впечатления свежие.",
+        scripts: ["— Если вам не сложно — было бы здорово если оставите отзыв. Для меня это очень важно."] },
+      { text: "Внёс клиента в базу для контакта через 1–1.5 года", tag: null,
+        tip: "Средний цикл смены авто — 1.5–2 года. Если напомнишь о себе в нужный момент — ты первый в очереди.",
+        scripts: ["— Буду держать вас в курсе интересных поступлений. Оставите контакт для редких сообщений?"] }
+    ]
+  }
+];
+
+let checked = {};
+try { checked = JSON.parse(localStorage.getItem('cl_v3') || '{}'); } catch(e) {}
+
+function save() { try { localStorage.setItem('cl_v3', JSON.stringify(checked)); } catch(e) {} }
+
+function updateProgress() {
+  const total = data.reduce((s, st) => s + st.items.length, 0);
+  const done = Object.values(checked).filter(Boolean).length;
+  document.getElementById('progressFill').style.width = (done / total * 100) + '%';
+  document.getElementById('progressLabel').textContent = `${done} из ${total} выполнено`;
+  data.forEach((stage, si) => {
+    const el = document.getElementById(`stage-${si}`);
+    if (!el) return;
+    const stageDone = stage.items.filter((_, ii) => checked[`${si}-${ii}`]).length;
+    el.querySelector('.stage-count').textContent = `${stageDone}/${stage.items.length}`;
+    if (stageDone === stage.items.length) {
+      el.classList.add('complete');
+      el.querySelector('.stage-number').textContent = '✓';
+    } else {
+      el.classList.remove('complete');
+      el.querySelector('.stage-number').textContent = si + 1;
+    }
+  });
+}
+
+function toggleItem(si, ii) {
+  const key = `${si}-${ii}`;
+  checked[key] = !checked[key];
+  document.getElementById(`item-${si}-${ii}`).classList.toggle('checked', checked[key]);
+  save(); updateProgress();
+}
+
+function toggleStage(si) { document.getElementById(`stage-${si}`).classList.toggle('open'); }
+
+function toggleDetail(si, ii, e) {
+  e.stopPropagation();
+  const det = document.getElementById(`detail-${si}-${ii}`);
+  const btn = document.getElementById(`btn-${si}-${ii}`);
+  const open = det.classList.toggle('open');
+  btn.textContent = open ? '▾' : '▸';
+  btn.classList.toggle('open', open);
+}
+
+function resetAll() {
+  if (!confirm('Сбросить весь прогресс?')) return;
+  checked = {}; save();
+  document.querySelectorAll('.item').forEach(el => el.classList.remove('checked'));
+  updateProgress();
+}
+
+function render() {
+  const container = document.getElementById('stages');
+  container.innerHTML = data.map((stage, si) => `
+    <div class="stage" id="stage-${si}">
+      <div class="stage-header" onclick="toggleStage(${si})">
+        <div class="stage-number">${si + 1}</div>
+        <div class="stage-title">${stage.title}</div>
+        <div class="stage-count">0/${stage.items.length}</div>
+        <div class="stage-arrow">▼</div>
+      </div>
+      <div class="stage-body">
+        <div class="stage-note">${stage.note}</div>
+        <div class="stage-rutube">
+          <span>📺 Смотреть на Rutube:</span>
+          <a href="${stage.rutube.url}" target="_blank">${stage.rutube.label}</a>
+        </div>
+        ${stage.items.map((item, ii) => `
+          <div class="item ${checked[`${si}-${ii}`] ? 'checked' : ''}" id="item-${si}-${ii}">
+            <div class="item-row" onclick="toggleItem(${si},${ii})">
+              <div class="checkbox"></div>
+              <div class="item-text">${item.text}${item.tag === 'verde' ? '<span class="item-tag tag-verde">Верди</span>' : item.tag === 'key' ? '<span class="item-tag tag-key">Ключевой</span>' : ''}</div>
+              ${(item.tip || item.scripts.length) ? `<div class="item-expand-btn" id="btn-${si}-${ii}" onclick="toggleDetail(${si},${ii},event)">▸</div>` : ''}
+            </div>
+            ${(item.tip || item.scripts.length) ? `
+            <div class="item-detail" id="detail-${si}-${ii}">
+              ${item.tip ? `<div class="item-detail-tip">${item.tip}</div>` : ''}
+              ${item.scripts.length ? `
+                <div class="scripts-label">Речевые модули</div>
+                ${item.scripts.map(s => `<div class="script">${s}</div>`).join('')}
+              ` : ''}
+            </div>` : ''}
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('stage-0').classList.add('open');
+  updateProgress();
+}
+
+render();
+</script>
+</body>
+</html>
